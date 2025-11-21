@@ -1,0 +1,44 @@
+# Git
+.git
+.gitignore
+.dockerignore
+
+# Dependencies
+node_modules
+npm-debug.log
+Dockerfile
+docker-compose.yml
+
+# Python
+backend/venv
+backend/__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Build Output
+frontend/.next
+frontend/out
+frontend/build
+
+# Local Data
+backend/uploads/
+*.pcap
+*.db
