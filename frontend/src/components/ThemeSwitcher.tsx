@@ -14,6 +14,8 @@ export default function ThemeSwitcher() {
         { name: 'dark', displayName: 'Dark Matter', preview: 'linear-gradient(135deg, #0f172a 0%, #06b6d4 100%)' },
         { name: 'neon', displayName: 'Neon Nights', preview: 'linear-gradient(135deg, #0a0118 0%, #a855f7 50%, #ec4899 100%)' },
         { name: 'solarized', displayName: 'Solarized Dark', preview: 'linear-gradient(135deg, #002b36 0%, #2aa198 100%)' },
+        { name: 'arctic', displayName: 'Arctic Light', preview: 'linear-gradient(135deg, #f8fafc 0%, #0891b2 100%)' },
+        { name: 'ember', displayName: 'Ember Glow', preview: 'linear-gradient(135deg, #1a0f0a 0%, #fb923c 50%, #f59e0b 100%)' },
     ];
 
     return (

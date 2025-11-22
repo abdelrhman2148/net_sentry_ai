@@ -459,6 +459,78 @@ async def get_simulation_status(current_user: str = Depends(get_current_user)):
 
 from oracle import oracle
 
+# Store active sensor connections
+active_sensors = {}
+
+@app.websocket("/ws/sensor/{sensor_id}")
+async def sensor_endpoint(websocket: WebSocket, sensor_id: str):
+    """WebSocket endpoint for distributed sensor agents."""
+    await websocket.accept()
+    
+    # Authenticate sensor (check for Bearer token in headers)
+    try:
+        auth_header = websocket.headers.get("authorization", "")
+        if not auth_header.startswith("Bearer "):
+            await websocket.close(code=1008, reason="Missing authentication")
+            return
+        
+        # For now, accept any token (in production, validate against database)
+        token = auth_header.split("Bearer ")[1]
+        
+        # Register sensor
+        active_sensors[sensor_id] = {
+            "websocket": websocket,
+            "connected_at": datetime.now().timestamp(),
+            "packet_count": 0
+        }
+        
+        print(f"✅ Sensor {sensor_id} connected. Active sensors: {len(active_sensors)}")
+        
+        try:
+            while True:
+                # Receive packet data from sensor
+                data = await websocket.receive_text()
+                packet_data = json.loads(data)
+                
+                # Skip heartbeats
+                if packet_data.get("type") == "heartbeat":
+                    continue
+                
+                # Increment packet count
+                active_sensors[sensor_id]["packet_count"] += 1
+                
+                # Add to main packet queue for broadcast to dashboard
+                packet_queue.put(packet_data)
+                
+        except WebSocketDisconnect:
+            print(f"Sensor {sensor_id} disconnected")
+        except Exception as e:
+            print(f"Sensor {sensor_id} error: {e}")
+        finally:
+            # Unregister sensor
+            if sensor_id in active_sensors:
+                del active_sensors[sensor_id]
+            print(f"Sensor {sensor_id} removed. Active sensors: {len(active_sensors)}")
+            
+    except Exception as e:
+        print(f"Sensor authentication failed: {e}")
+        await websocket.close(code=1008, reason="Authentication failed")
+
+@app.get("/sensors/status")
+async def get_sensors_status(current_user: str = Depends(get_current_user)):
+    """Get status of all connected sensors."""
+    return {
+        "active_count": len(active_sensors),
+        "sensors": [
+            {
+                "id": sensor_id,
+                "connected_at": info["connected_at"],
+                "packet_count": info["packet_count"]
+            }
+            for sensor_id, info in active_sensors.items()
+        ]
+    }
+
 @app.websocket("/ws/chat")
 async def chat_endpoint(websocket: WebSocket):
     await websocket.accept()

@@ -84,6 +84,35 @@ npm install
 npm run dev
 ```
 
+## 🐳 Production Deployment
+
+### Using Docker Compose
+
+1. **Create Environment File**:
+```bash
+cp .env.example .env
+# Edit .env with your actual API keys and secrets
+```
+
+2. **Deploy**:
+```bash
+chmod +x deploy.sh
+./deploy.sh
+```
+
+The application will be available at `http://localhost` with:
+- Nginx reverse proxy with rate limiting and security headers
+- Optimized production builds
+- Persistent data volumes
+- Auto-restart policies
+
+### Manual Docker Commands
+```bash
+docker-compose -f docker-compose.prod.yml up -d
+docker-compose -f docker-compose.prod.yml logs -f
+docker-compose -f docker-compose.prod.yml down
+```
+
 ## 🎮 Usage
 
 1.  **Dashboard**: Open `http://localhost:3000`.

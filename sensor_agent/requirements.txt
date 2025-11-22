@@ -1,0 +1,4 @@
+scapy
+websockets
+python-dotenv
+requests

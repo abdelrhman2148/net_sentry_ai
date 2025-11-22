@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { ThemeType, Theme, getTheme } from '@/lib/themes';
+import { ThemeType, Theme, getTheme, applyThemeVariables } from '@/lib/themes';
 
 interface ThemeContextType {
     currentTheme: ThemeType;
@@ -18,31 +18,28 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     // Load theme from localStorage on mount
     useEffect(() => {
         const savedTheme = localStorage.getItem('netsentryTheme') as ThemeType;
-        if (savedTheme && ['dark', 'neon', 'solarized'].includes(savedTheme)) {
+        if (savedTheme && ['dark', 'neon', 'solarized', 'arctic', 'ember'].includes(savedTheme)) {
             setCurrentTheme(savedTheme);
-            setThemeConfig(getTheme(savedTheme));
-            applyThemeToDocument(savedTheme);
+            const themeConfig = getTheme(savedTheme);
+            setThemeConfig(themeConfig);
+            applyThemeToDocument(themeConfig);
         }
     }, []);
 
     const setTheme = (newTheme: ThemeType) => {
         setCurrentTheme(newTheme);
-        setThemeConfig(getTheme(newTheme));
+        const themeConfig = getTheme(newTheme);
+        setThemeConfig(themeConfig);
         localStorage.setItem('netsentryTheme', newTheme);
-        applyThemeToDocument(newTheme);
+        applyThemeToDocument(themeConfig);
     };
 
-    const applyThemeToDocument = (themeName: ThemeType) => {
-        const themeConfig = getTheme(themeName);
-        const root = document.documentElement;
-
-        // Apply CSS custom properties
-        Object.entries(themeConfig.colors).forEach(([key, value]) => {
-            root.style.setProperty(`--color-${key}`, value);
-        });
+    const applyThemeToDocument = (themeConfig: Theme) => {
+        // Use the helper function from themes.ts
+        applyThemeVariables(themeConfig);
 
         // Apply theme class to body
-        document.body.className = `theme-${themeName}`;
+        document.body.className = `theme-${themeConfig.name}`;
     };
 
     return (
